@@ -7,8 +7,8 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
-      background: #131722;
-      color: #d1d4dc;
+      background: #0d1117;
+      color: #e6edf3;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       height: 100%;
       width: 100%;
@@ -22,8 +22,8 @@
       align-items: center;
       justify-content: space-between;
       padding: 8px 10px;
-      background: #1e222d;
-      border-bottom: 1px solid #2a2e39;
+      background: #161b22;
+      border-bottom: 1px solid #262e3a;
       gap: 6px;
       flex-shrink: 0;
     }
@@ -31,30 +31,31 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 13px;
-      color: #f0f3fa;
+      color: #ffffff;
       white-space: nowrap;
+      letter-spacing: 0.3px;
     }
     .brand-badge {
       width: 22px;
       height: 22px;
-      border-radius: 5px;
-      background: #2962ff;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #2962ff, #00c896);
       color: #fff;
       display: grid;
       place-items: center;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 900;
     }
     .live-pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: rgba(38, 166, 154, 0.14);
-      color: #26a69a;
-      border: 1px solid rgba(38, 166, 154, 0.35);
-      padding: 2px 6px;
+      background: rgba(38, 166, 154, 0.16);
+      color: #26d09c;
+      border: 1px solid rgba(38, 166, 154, 0.4);
+      padding: 2px 7px;
       border-radius: 999px;
       font-size: 10px;
       font-weight: 700;
@@ -64,13 +65,13 @@
       gap: 4px;
     }
     .tf-btn, .sym-btn {
-      background: #2a2e39;
-      color: #9598a1;
-      border: 1px solid #363a45;
+      background: #21262d;
+      color: #9ba3b4;
+      border: 1px solid #30363d;
       padding: 4px 7px;
-      border-radius: 4px;
+      border-radius: 5px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
     .tf-btn.active, .sym-btn.active {
@@ -84,13 +85,13 @@
       align-items: center;
       padding: 6px 10px;
       font-size: 12px;
-      background: #131722;
-      border-bottom: 1px solid #2a2e39;
+      background: #0d1117;
+      border-bottom: 1px solid #21262d;
       flex-shrink: 0;
     }
-    .symbol-price { font-weight: 700; font-size: 13px; color: #f0f3fa; }
+    .symbol-price { font-weight: 800; font-size: 14px; color: #ffffff; }
     .price-val { margin-left: 6px; font-variant-numeric: tabular-nums; }
-    .status-txt { font-size: 11px; color: #787b86; }
+    .status-txt { font-size: 11px; color: #8b949e; }
     .workspace {
       flex: 1;
       display: grid;
@@ -99,8 +100,8 @@
       position: relative;
     }
     .left-tools {
-      background: #1e222d;
-      border-right: 1px solid #2a2e39;
+      background: #161b22;
+      border-right: 1px solid #262e3a;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -111,14 +112,15 @@
     .tool-btn {
       width: 28px;
       height: 28px;
-      border-radius: 4px;
-      border: 1px solid #363a45;
-      background: #2a2e39;
-      color: #d1d4dc;
+      border-radius: 5px;
+      border: 1px solid #30363d;
+      background: #21262d;
+      color: #e6edf3;
       cursor: pointer;
       font-size: 12px;
       display: grid;
       place-items: center;
+      font-weight: 700;
     }
     .tool-btn.active {
       background: #2962ff;
@@ -127,7 +129,7 @@
     }
     .chart-area {
       position: relative;
-      background: #131722;
+      background: #0d1117;
       min-height: 0;
       overflow: hidden;
       touch-action: none;
@@ -139,14 +141,15 @@
     }
     .reset-btn {
       position: absolute;
-      right: 76px;
-      bottom: 28px;
-      background: #2a2e39;
-      color: #d1d4dc;
-      border: 1px solid #434651;
-      padding: 4px 8px;
-      border-radius: 4px;
+      right: 78px;
+      bottom: 30px;
+      background: #21262d;
+      color: #ffffff;
+      border: 1px solid #3b434d;
+      padding: 5px 9px;
+      border-radius: 5px;
       font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
       display: none;
       z-index: 3;
@@ -157,13 +160,13 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <div class="brand-badge">C</div>
+      <div class="brand-badge">P</div>
       <span>CEO PUTTER</span>
       <span class="live-pill">● LIVE</span>
     </div>
     <div class="sym-group">
       <button class="sym-btn active" data-sym="BTCUSDT">BTC</button>
-      <button class="sym-btn" data-sym="XAUUSD">XAU</button>
+      <button class="sym-btn" data-sym="PAXGUSDT">GOLD</button>
     </div>
     <div class="tf-group">
       <button class="tf-btn active" data-tf="1m">1m</button>
@@ -177,7 +180,7 @@
     <div class="symbol-price">
       <span id="symLabel">BTCUSDT</span> <span id="livePrice" class="price-val">--</span>
     </div>
-    <div id="feedStatus" class="status-txt">Binance Stream</div>
+    <div id="feedStatus" class="status-txt">Direct Stream</div>
   </div>
 
   <div class="workspace">
@@ -201,16 +204,12 @@
     const statusEl = document.getElementById('feedStatus');
     const resetBtn = document.getElementById('resetScrollBtn');
 
-    // ถ้ามี API key ของผู้ให้บริการข้อมูลทอง (เช่น Twelve Data) สามารถนำมาใส่ตรงนี้ได้
-    const XAU_API_KEY = '';
-
     let sym = 'BTCUSDT';
     let tf = '1m';
     let candles = [];
     let hLines = [];
     let mode = 'cross';
     let ws = null;
-    let simTimer = null;
 
     let candleWidth = 9;
     let candleGap = 3;
@@ -218,12 +217,12 @@
     let crosshair = null;
     let dragState = null;
 
-    const RIGHT_AXIS_W = 68;
+    const RIGHT_AXIS_W = 70;
     const BOTTOM_AXIS_H = 22;
 
     function fmtPrice(p) {
       if (typeof p !== 'number' || Number.isNaN(p)) return '--';
-      return sym === 'XAUUSD' ? p.toFixed(2) : (p >= 1000 ? p.toFixed(2) : p.toFixed(4));
+      return sym === 'PAXGUSDT' ? p.toFixed(2) : (p >= 1000 ? p.toFixed(2) : p.toFixed(4));
     }
 
     function fmtTime(ts) {
@@ -242,80 +241,20 @@
       draw();
     }
 
-    function stopFeeds() {
+    function stopFeed() {
       if (ws) {
         ws.onclose = null;
         ws.close();
         ws = null;
       }
-      if (simTimer) {
-        clearInterval(simTimer);
-        simTimer = null;
-      }
     }
 
-    function seedFallbackXAU() {
-      let p = 2650.00;
-      const now = Date.now();
-      const stepMs = tf === '1m' ? 60000 : tf === '5m' ? 300000 : tf === '15m' ? 900000 : 3600000;
-      candles = Array.from({ length: 180 }, (_, i) => {
-        const t = now - (180 - i) * stepMs;
-        const o = p + (Math.random() - 0.48) * 3.2;
-        const c = o + (Math.random() - 0.46) * 4.5;
-        const h = Math.max(o, c) + Math.random() * 2.4;
-        const l = Math.min(o, c) - Math.random() * 2.4;
-        p = c;
-        return { t, o: +o.toFixed(2), h: +h.toFixed(2), l: +l.toFixed(2), c: +c.toFixed(2) };
-      });
-      rightOffset = 0;
-      resetBtn.classList.remove('show');
-      statusEl.textContent = XAU_API_KEY ? 'XAU Feed' : 'XAU Local Sim (No Key)';
-      draw();
-
-      simTimer = setInterval(() => {
-        if (sym !== 'XAUUSD' || !candles.length) return;
-        const last = candles[candles.length - 1];
-        const nextC = +(last.c + (Math.random() - 0.48) * 1.4).toFixed(2);
-        last.c = nextC;
-        last.h = Math.max(last.h, nextC);
-        last.l = Math.min(last.l, nextC);
-        draw();
-      }, 1500);
-    }
-
-    async function loadSymbolData(symbol, interval) {
-      stopFeeds();
-      symLabel.textContent = symbol;
-      statusEl.textContent = 'Loading...';
-
-      if (symbol === 'XAUUSD') {
-        if (XAU_API_KEY) {
-          try {
-            const tdInterval = interval === '1m' ? '1min' : interval === '5m' ? '5min' : interval === '15m' ? '15min' : '1h';
-            const res = await fetch(`https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=${tdInterval}&outputsize=180&apikey=${encodeURIComponent(XAU_API_KEY)}`);
-            const data = await res.json();
-            if (Array.isArray(data.values) && data.values.length) {
-              candles = data.values.reverse().map(v => ({
-                t: new Date(v.datetime.replace(' ', 'T')).getTime() || Date.now(),
-                o: parseFloat(v.open),
-                h: parseFloat(v.high),
-                l: parseFloat(v.low),
-                c: parseFloat(v.close)
-              }));
-              rightOffset = 0;
-              resetBtn.classList.remove('show');
-              statusEl.textContent = 'TwelveData XAU/USD';
-              draw();
-              return;
-            }
-          } catch (e) {}
-        }
-        seedFallbackXAU();
-        return;
-      }
-
+    async function loadData(symbol, interval) {
+      stopFeed();
+      symLabel.textContent = symbol === 'PAXGUSDT' ? 'PAXG/GOLD' : symbol;
+      statusEl.textContent = 'Syncing...';
       try {
-        const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${interval}&limit=250`);
+        const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=250`);
         const raw = await res.json();
         candles = raw.map(k => ({
           t: k[0],
@@ -326,18 +265,22 @@
         }));
         rightOffset = 0;
         resetBtn.classList.remove('show');
-        statusEl.textContent = 'Binance Live';
-        connectBTCWS(interval);
+        statusEl.textContent = symbol === 'PAXGUSDT' ? 'Live Gold Feed' : 'Live BTC Feed';
+        connectWS(symbol, interval);
         draw();
       } catch (err) {
-        statusEl.textContent = 'Offline / Retry';
+        statusEl.textContent = 'Reconnect...';
+        setTimeout(() => {
+          if (sym === symbol && tf === interval) loadData(symbol, interval);
+        }, 2000);
       }
     }
 
-    function connectBTCWS(interval) {
-      ws = new WebSocket(`wss://stream.binance.com:9443/ws/btcusdt@kline_${interval}`);
+    function connectWS(symbol, interval) {
+      const streamSym = symbol.toLowerCase();
+      ws = new WebSocket(`wss://stream.binance.com:9443/ws/${streamSym}@kline_${interval}`);
       ws.onmessage = (ev) => {
-        if (sym !== 'BTCUSDT') return;
+        if (sym !== symbol || tf !== interval) return;
         const msg = JSON.parse(ev.data);
         if (!msg.k) return;
         const k = msg.k;
@@ -360,8 +303,8 @@
       };
       ws.onclose = () => {
         setTimeout(() => {
-          if (sym === 'BTCUSDT' && tf === interval) connectBTCWS(interval);
-        }, 2500);
+          if (sym === symbol && tf === interval) connectWS(symbol, interval);
+        }, 2000);
       };
     }
 
@@ -374,7 +317,7 @@
       const plotW = Math.max(40, w - RIGHT_AXIS_W);
       const plotH = Math.max(40, h - BOTTOM_AXIS_H);
 
-      ctx.fillStyle = '#131722';
+      ctx.fillStyle = '#0d1117';
       ctx.fillRect(0, 0, w, h);
 
       if (!candles.length) return;
@@ -406,7 +349,8 @@
       const priceToY = (p) => plotH - ((p - minP) / (maxP - minP)) * plotH;
       const yToPrice = (y) => maxP - (y / plotH) * (maxP - minP);
 
-      ctx.strokeStyle = '#1e222d';
+      // Grid & price axis
+      ctx.strokeStyle = '#1c222b';
       ctx.lineWidth = 1;
       ctx.font = '11px -apple-system, sans-serif';
       const rows = 6;
@@ -418,10 +362,27 @@
         ctx.stroke();
 
         const pVal = maxP - (i / rows) * (maxP - minP);
-        ctx.fillStyle = '#787b86';
+        ctx.fillStyle = '#8b949e';
         ctx.fillText(fmtPrice(pVal), plotW + 6, y + 4);
       }
 
+      // Current candle open line (custom edge anchor)
+      const last = candles[candles.length - 1];
+      const openY = priceToY(last.o);
+      if (openY >= 0 && openY <= plotH) {
+        ctx.strokeStyle = 'rgba(240, 180, 41, 0.55)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(0, openY);
+        ctx.lineTo(plotW, openY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#f0b429';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText(`O ${fmtPrice(last.o)}`, 8, openY - 4);
+      }
+
+      // Candles
       const rightEdgeX = plotW - 8;
       slice.forEach((cd, i) => {
         const idxFromRight = slice.length - 1 - i;
@@ -448,11 +409,13 @@
         ctx.fillRect(centerX - candleWidth / 2, top, candleWidth, bodyH);
 
         if (idxFromRight % 6 === 0 && centerX > 10 && centerX < plotW - 15) {
-          ctx.fillStyle = '#787b86';
+          ctx.fillStyle = '#8b949e';
+          ctx.font = '11px -apple-system, sans-serif';
           ctx.fillText(fmtTime(cd.t), centerX - 14, plotH + 14);
         }
       });
 
+      // User horizontal lines
       hLines.forEach((p) => {
         const y = priceToY(p);
         if (y < 0 || y > plotH) return;
@@ -471,7 +434,7 @@
         ctx.fillText(fmtPrice(p), plotW + 5, y + 3.5);
       });
 
-      const last = candles[candles.length - 1];
+      // Live price tag
       const lastUp = last.c >= last.o;
       const lastCol = lastUp ? '#26a69a' : '#ef5350';
       priceEl.textContent = fmtPrice(last.c);
@@ -494,8 +457,9 @@
         ctx.fillText(fmtPrice(last.c), plotW + 5, lastY + 4);
       }
 
+      // Crosshair
       if (crosshair && crosshair.x <= plotW && crosshair.y <= plotH) {
-        ctx.strokeStyle = 'rgba(149, 152, 161, 0.55)';
+        ctx.strokeStyle = 'rgba(155, 163, 180, 0.55)';
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
         ctx.moveTo(crosshair.x, 0);
@@ -506,14 +470,14 @@
         ctx.setLineDash([]);
 
         const pAtY = yToPrice(crosshair.y);
-        ctx.fillStyle = '#363a45';
+        ctx.fillStyle = '#30363d';
         ctx.fillRect(plotW, crosshair.y - 9, RIGHT_AXIS_W, 18);
-        ctx.fillStyle = '#f0f3fa';
+        ctx.fillStyle = '#ffffff';
         ctx.font = '10px sans-serif';
         ctx.fillText(fmtPrice(pAtY), plotW + 5, crosshair.y + 3.5);
       }
 
-      ctx.strokeStyle = '#2a2e39';
+      ctx.strokeStyle = '#262e3a';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(plotW, 0);
@@ -602,7 +566,7 @@
         btn.classList.add('active');
         sym = btn.dataset.sym;
         hLines = [];
-        loadSymbolData(sym, tf);
+        loadData(sym, tf);
       });
     });
 
@@ -611,7 +575,7 @@
         document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         tf = btn.dataset.tf;
-        loadSymbolData(sym, tf);
+        loadData(sym, tf);
       });
     });
 
@@ -634,7 +598,7 @@
 
     window.addEventListener('resize', resize);
     resize();
-    loadSymbolData(sym, tf);
+    loadData(sym, tf);
   </script>
 </body>
 </html>
