@@ -2,41 +2,45 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CEO PUTTER</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #070d16;
-      color: #e6edf7;
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: #131722;
+      color: #d1d4dc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      height: 100vh;
+      height: 100%;
+      width: 100%;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      user-select: none;
     }
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 12px;
-      background: #0b1320;
-      border-bottom: 1px solid #172438;
-      gap: 8px;
+      padding: 8px 10px;
+      background: #1e222d;
+      border-bottom: 1px solid #2a2e39;
+      gap: 6px;
+      flex-shrink: 0;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-weight: 700;
-      letter-spacing: 0.5px;
-      font-size: 14px;
+      font-size: 13px;
+      color: #f0f3fa;
+      white-space: nowrap;
     }
     .brand-badge {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 5px;
-      background: #1d6feb;
+      background: #2962ff;
       color: #fff;
       display: grid;
       place-items: center;
@@ -46,95 +50,108 @@
     .live-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: #102a24;
-      color: #26d09c;
-      border: 1px solid #1b4d3e;
-      padding: 2px 8px;
+      gap: 4px;
+      background: rgba(38, 166, 154, 0.14);
+      color: #26a69a;
+      border: 1px solid rgba(38, 166, 154, 0.35);
+      padding: 2px 6px;
       border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
+      font-size: 10px;
+      font-weight: 700;
     }
-    .tf-group {
+    .tf-group, .sym-group {
       display: flex;
       gap: 4px;
     }
-    .tf-btn {
-      background: #111c2e;
-      color: #9fb0c8;
-      border: 1px solid #1e2f49;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 12px;
+    .tf-btn, .sym-btn {
+      background: #2a2e39;
+      color: #9598a1;
+      border: 1px solid #363a45;
+      padding: 4px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
       cursor: pointer;
     }
-    .tf-btn.active {
-      background: #1d6feb;
+    .tf-btn.active, .sym-btn.active {
+      background: #2962ff;
       color: #fff;
-      border-color: #1d6feb;
+      border-color: #2962ff;
     }
     .subbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 12px;
+      padding: 6px 10px;
       font-size: 12px;
-      background: #09101b;
-      border-bottom: 1px solid #131f31;
+      background: #131722;
+      border-bottom: 1px solid #2a2e39;
+      flex-shrink: 0;
     }
-    .symbol-price { font-weight: 700; font-size: 13px; }
-    .price-val { color: #26d09c; margin-left: 6px; }
+    .symbol-price { font-weight: 700; font-size: 13px; color: #f0f3fa; }
+    .price-val { margin-left: 6px; font-variant-numeric: tabular-nums; }
+    .status-txt { font-size: 11px; color: #787b86; }
     .workspace {
       flex: 1;
       display: grid;
       grid-template-columns: 38px 1fr;
       min-height: 0;
+      position: relative;
     }
     .left-tools {
-      background: #0a121e;
-      border-right: 1px solid #162336;
+      background: #1e222d;
+      border-right: 1px solid #2a2e39;
       display: flex;
       flex-direction: column;
       align-items: center;
       padding-top: 8px;
       gap: 8px;
+      z-index: 2;
     }
     .tool-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      border: 1px solid #22344f;
-      background: #101b2c;
-      color: #cbd5e1;
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      border: 1px solid #363a45;
+      background: #2a2e39;
+      color: #d1d4dc;
       cursor: pointer;
       font-size: 12px;
+      display: grid;
+      place-items: center;
+    }
+    .tool-btn.active {
+      background: #2962ff;
+      border-color: #2962ff;
+      color: #fff;
     }
     .chart-area {
       position: relative;
-      background: #070d16;
+      background: #131722;
       min-height: 0;
+      overflow: hidden;
+      touch-action: none;
     }
     canvas {
       width: 100%;
       height: 100%;
       display: block;
     }
-    .bottom-panel {
-      height: 118px;
-      background: #080f1a;
-      border-top: 1px solid #162336;
-      padding: 6px 12px;
-      display: flex;
-      flex-direction: column;
-    }
-    .bottom-head {
-      display: flex;
-      justify-content: space-between;
+    .reset-btn {
+      position: absolute;
+      right: 76px;
+      bottom: 28px;
+      background: #2a2e39;
+      color: #d1d4dc;
+      border: 1px solid #434651;
+      padding: 4px 8px;
+      border-radius: 4px;
       font-size: 11px;
-      color: #7da2d6;
-      font-weight: 700;
-      margin-bottom: 4px;
+      cursor: pointer;
+      display: none;
+      z-index: 3;
     }
+    .reset-btn.show { display: block; }
   </style>
 </head>
 <body>
@@ -143,6 +160,10 @@
       <div class="brand-badge">C</div>
       <span>CEO PUTTER</span>
       <span class="live-pill">● LIVE</span>
+    </div>
+    <div class="sym-group">
+      <button class="sym-btn active" data-sym="BTCUSDT">BTC</button>
+      <button class="sym-btn" data-sym="XAUUSD">XAU</button>
     </div>
     <div class="tf-group">
       <button class="tf-btn active" data-tf="1m">1m</button>
@@ -154,162 +175,466 @@
 
   <div class="subbar">
     <div class="symbol-price">
-      BTCUSDT <span id="livePrice" class="price-val">59479.68</span>
+      <span id="symLabel">BTCUSDT</span> <span id="livePrice" class="price-val">--</span>
     </div>
-    <div style="color:#9fb0c8;">Delta: <span style="color:#26d09c">+0.2</span> &nbsp; Vol: 0.4</div>
+    <div id="feedStatus" class="status-txt">Binance Stream</div>
   </div>
 
   <div class="workspace">
     <div class="left-tools">
-      <button class="tool-btn" title="Trendline">╲</button>
-      <button class="tool-btn" title="Horizontal">-</button>
-      <button class="tool-btn" title="Clear">✕</button>
+      <button id="toolHLine" class="tool-btn" title="Horizontal Line">—</button>
+      <button id="toolCross" class="tool-btn active" title="Crosshair">┼</button>
+      <button id="toolClear" class="tool-btn" title="Clear Lines">✕</button>
     </div>
-    <div class="chart-area">
+    <div class="chart-area" id="chartArea">
       <canvas id="chartCanvas"></canvas>
+      <button id="resetScrollBtn" class="reset-btn">ล่าสุด ↻</button>
     </div>
-  </div>
-
-  <div class="bottom-panel">
-    <div class="bottom-head">
-      <span>ORDER FLOW DELTA / VOLUME</span>
-      <span style="color:#8fa3bf;font-weight:500;">Real-time AggTrade Stream</span>
-    </div>
-    <canvas id="deltaCanvas"></canvas>
   </div>
 
   <script>
-    const chartCanvas = document.getElementById('chartCanvas');
-    const cctx = chartCanvas.getContext('2d');
-    const deltaCanvas = document.getElementById('deltaCanvas');
-    const dctx = deltaCanvas.getContext('2d');
+    const chartArea = document.getElementById('chartArea');
+    const canvas = document.getElementById('chartCanvas');
+    const ctx = canvas.getContext('2d');
+    const symLabel = document.getElementById('symLabel');
     const priceEl = document.getElementById('livePrice');
+    const statusEl = document.getElementById('feedStatus');
+    const resetBtn = document.getElementById('resetScrollBtn');
 
-    let base = 59420;
-    const candles = Array.from({ length: 42 }, (_, i) => {
-      const o = base + (Math.random() - 0.45) * 18;
-      const c = o + (Math.random() - 0.42) * 24;
-      const h = Math.max(o, c) + Math.random() * 14;
-      const l = Math.min(o, c) - Math.random() * 14;
-      base = c;
-      return { o, h, l, c, delta: Math.round((Math.random() - 0.48) * 10) };
-    });
+    // ถ้ามี API key ของผู้ให้บริการข้อมูลทอง (เช่น Twelve Data) สามารถนำมาใส่ตรงนี้ได้
+    const XAU_API_KEY = '';
+
+    let sym = 'BTCUSDT';
+    let tf = '1m';
+    let candles = [];
+    let hLines = [];
+    let mode = 'cross';
+    let ws = null;
+    let simTimer = null;
+
+    let candleWidth = 9;
+    let candleGap = 3;
+    let rightOffset = 0;
+    let crosshair = null;
+    let dragState = null;
+
+    const RIGHT_AXIS_W = 68;
+    const BOTTOM_AXIS_H = 22;
+
+    function fmtPrice(p) {
+      if (typeof p !== 'number' || Number.isNaN(p)) return '--';
+      return sym === 'XAUUSD' ? p.toFixed(2) : (p >= 1000 ? p.toFixed(2) : p.toFixed(4));
+    }
+
+    function fmtTime(ts) {
+      const d = new Date(ts);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
 
     function resize() {
       const dpr = window.devicePixelRatio || 1;
-      const r1 = chartCanvas.parentElement.getBoundingClientRect();
-      chartCanvas.width = r1.width * dpr;
-      chartCanvas.height = r1.height * dpr;
-      cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const r2 = deltaCanvas.parentElement.getBoundingClientRect();
-      deltaCanvas.width = r2.width * dpr;
-      deltaCanvas.height = Math.max(40, (r2.height - 22)) * dpr;
-      dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const rect = chartArea.getBoundingClientRect();
+      canvas.width = Math.max(1, rect.width * dpr);
+      canvas.height = Math.max(1, rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       draw();
+    }
+
+    function stopFeeds() {
+      if (ws) {
+        ws.onclose = null;
+        ws.close();
+        ws = null;
+      }
+      if (simTimer) {
+        clearInterval(simTimer);
+        simTimer = null;
+      }
+    }
+
+    function seedFallbackXAU() {
+      let p = 2650.00;
+      const now = Date.now();
+      const stepMs = tf === '1m' ? 60000 : tf === '5m' ? 300000 : tf === '15m' ? 900000 : 3600000;
+      candles = Array.from({ length: 180 }, (_, i) => {
+        const t = now - (180 - i) * stepMs;
+        const o = p + (Math.random() - 0.48) * 3.2;
+        const c = o + (Math.random() - 0.46) * 4.5;
+        const h = Math.max(o, c) + Math.random() * 2.4;
+        const l = Math.min(o, c) - Math.random() * 2.4;
+        p = c;
+        return { t, o: +o.toFixed(2), h: +h.toFixed(2), l: +l.toFixed(2), c: +c.toFixed(2) };
+      });
+      rightOffset = 0;
+      resetBtn.classList.remove('show');
+      statusEl.textContent = XAU_API_KEY ? 'XAU Feed' : 'XAU Local Sim (No Key)';
+      draw();
+
+      simTimer = setInterval(() => {
+        if (sym !== 'XAUUSD' || !candles.length) return;
+        const last = candles[candles.length - 1];
+        const nextC = +(last.c + (Math.random() - 0.48) * 1.4).toFixed(2);
+        last.c = nextC;
+        last.h = Math.max(last.h, nextC);
+        last.l = Math.min(last.l, nextC);
+        draw();
+      }, 1500);
+    }
+
+    async function loadSymbolData(symbol, interval) {
+      stopFeeds();
+      symLabel.textContent = symbol;
+      statusEl.textContent = 'Loading...';
+
+      if (symbol === 'XAUUSD') {
+        if (XAU_API_KEY) {
+          try {
+            const tdInterval = interval === '1m' ? '1min' : interval === '5m' ? '5min' : interval === '15m' ? '15min' : '1h';
+            const res = await fetch(`https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=${tdInterval}&outputsize=180&apikey=${encodeURIComponent(XAU_API_KEY)}`);
+            const data = await res.json();
+            if (Array.isArray(data.values) && data.values.length) {
+              candles = data.values.reverse().map(v => ({
+                t: new Date(v.datetime.replace(' ', 'T')).getTime() || Date.now(),
+                o: parseFloat(v.open),
+                h: parseFloat(v.high),
+                l: parseFloat(v.low),
+                c: parseFloat(v.close)
+              }));
+              rightOffset = 0;
+              resetBtn.classList.remove('show');
+              statusEl.textContent = 'TwelveData XAU/USD';
+              draw();
+              return;
+            }
+          } catch (e) {}
+        }
+        seedFallbackXAU();
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${interval}&limit=250`);
+        const raw = await res.json();
+        candles = raw.map(k => ({
+          t: k[0],
+          o: parseFloat(k[1]),
+          h: parseFloat(k[2]),
+          l: parseFloat(k[3]),
+          c: parseFloat(k[4])
+        }));
+        rightOffset = 0;
+        resetBtn.classList.remove('show');
+        statusEl.textContent = 'Binance Live';
+        connectBTCWS(interval);
+        draw();
+      } catch (err) {
+        statusEl.textContent = 'Offline / Retry';
+      }
+    }
+
+    function connectBTCWS(interval) {
+      ws = new WebSocket(`wss://stream.binance.com:9443/ws/btcusdt@kline_${interval}`);
+      ws.onmessage = (ev) => {
+        if (sym !== 'BTCUSDT') return;
+        const msg = JSON.parse(ev.data);
+        if (!msg.k) return;
+        const k = msg.k;
+        const item = {
+          t: k.t,
+          o: parseFloat(k.o),
+          h: parseFloat(k.h),
+          l: parseFloat(k.l),
+          c: parseFloat(k.c)
+        };
+        if (!candles.length) return;
+        const last = candles[candles.length - 1];
+        if (item.t === last.t) {
+          candles[candles.length - 1] = item;
+        } else if (item.t > last.t) {
+          candles.push(item);
+          if (candles.length > 400) candles.shift();
+        }
+        draw();
+      };
+      ws.onclose = () => {
+        setTimeout(() => {
+          if (sym === 'BTCUSDT' && tf === interval) connectBTCWS(interval);
+        }, 2500);
+      };
     }
 
     function draw() {
-      const w = chartCanvas.clientWidth;
-      const h = chartCanvas.clientHeight;
-      cctx.clearRect(0, 0, w, h);
+      const w = chartArea.clientWidth;
+      const h = chartArea.clientHeight;
+      if (!w || !h) return;
 
-      const prices = candles.flatMap(x => [x.h, x.l]);
-      const minP = Math.min(...prices) - 10;
-      const maxP = Math.max(...prices) + 10;
-      const rightPad = 64;
-      const plotW = Math.max(40, w - rightPad);
-      const step = plotW / candles.length;
+      ctx.clearRect(0, 0, w, h);
+      const plotW = Math.max(40, w - RIGHT_AXIS_W);
+      const plotH = Math.max(40, h - BOTTOM_AXIS_H);
 
-      cctx.strokeStyle = '#122036';
-      cctx.lineWidth = 1;
-      for (let i = 0; i <= 6; i++) {
-        const y = (h / 6) * i;
-        cctx.beginPath();
-        cctx.moveTo(0, y);
-        cctx.lineTo(plotW, y);
-        cctx.stroke();
+      ctx.fillStyle = '#131722';
+      ctx.fillRect(0, 0, w, h);
 
-        const pVal = (maxP - (i / 6) * (maxP - minP)).toFixed(2);
-        cctx.fillStyle = '#8fa3bf';
-        cctx.font = '11px sans-serif';
-        cctx.fillText(pVal, plotW + 6, y + 4);
+      if (!candles.length) return;
+
+      const step = candleWidth + candleGap;
+      const visibleCount = Math.max(5, Math.floor(plotW / step));
+      const maxOffset = Math.max(0, candles.length - visibleCount);
+      rightOffset = Math.max(0, Math.min(maxOffset, rightOffset));
+      resetBtn.classList.toggle('show', rightOffset > 0);
+
+      const endIdx = Math.max(1, candles.length - rightOffset);
+      const startIdx = Math.max(0, endIdx - visibleCount);
+      const slice = candles.slice(startIdx, endIdx);
+
+      let minP = Infinity, maxP = -Infinity;
+      for (const c of slice) {
+        if (c.l < minP) minP = c.l;
+        if (c.h > maxP) maxP = c.h;
+      }
+      for (const p of hLines) {
+        if (p < minP) minP = p;
+        if (p > maxP) maxP = p;
+      }
+      if (!Number.isFinite(minP) || !Number.isFinite(maxP) || minP === maxP) return;
+      const pad = (maxP - minP) * 0.08;
+      minP -= pad;
+      maxP += pad;
+
+      const priceToY = (p) => plotH - ((p - minP) / (maxP - minP)) * plotH;
+      const yToPrice = (y) => maxP - (y / plotH) * (maxP - minP);
+
+      ctx.strokeStyle = '#1e222d';
+      ctx.lineWidth = 1;
+      ctx.font = '11px -apple-system, sans-serif';
+      const rows = 6;
+      for (let i = 0; i <= rows; i++) {
+        const y = (plotH / rows) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(plotW, y);
+        ctx.stroke();
+
+        const pVal = maxP - (i / rows) * (maxP - minP);
+        ctx.fillStyle = '#787b86';
+        ctx.fillText(fmtPrice(pVal), plotW + 6, y + 4);
       }
 
-      candles.forEach((cd, idx) => {
-        const x = idx * step + step * 0.5;
-        const yO = h - ((cd.o - minP) / (maxP - minP)) * h;
-        const yC = h - ((cd.c - minP) / (maxP - minP)) * h;
-        const yH = h - ((cd.h - minP) / (maxP - minP)) * h;
-        const yL = h - ((cd.l - minP) / (maxP - minP)) * h;
+      const rightEdgeX = plotW - 8;
+      slice.forEach((cd, i) => {
+        const idxFromRight = slice.length - 1 - i;
+        const centerX = rightEdgeX - idxFromRight * step - candleWidth / 2;
+        if (centerX < -candleWidth) return;
+
+        const yO = priceToY(cd.o);
+        const yC = priceToY(cd.c);
+        const yH = priceToY(cd.h);
+        const yL = priceToY(cd.l);
         const up = cd.c >= cd.o;
-        const col = up ? '#18b881' : '#ef4444';
+        const col = up ? '#26a69a' : '#ef5350';
 
-        cctx.strokeStyle = col;
-        cctx.beginPath();
-        cctx.moveTo(x, yH);
-        cctx.lineTo(x, yL);
-        cctx.stroke();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(centerX, yH);
+        ctx.lineTo(centerX, yL);
+        ctx.stroke();
 
-        cctx.fillStyle = col;
-        const bw = Math.max(3, step * 0.58);
+        ctx.fillStyle = col;
         const top = Math.min(yO, yC);
-        const bh = Math.max(2, Math.abs(yC - yO));
-        cctx.fillRect(x - bw / 2, top, bw, bh);
+        const bodyH = Math.max(1.5, Math.abs(yC - yO));
+        ctx.fillRect(centerX - candleWidth / 2, top, candleWidth, bodyH);
+
+        if (idxFromRight % 6 === 0 && centerX > 10 && centerX < plotW - 15) {
+          ctx.fillStyle = '#787b86';
+          ctx.fillText(fmtTime(cd.t), centerX - 14, plotH + 14);
+        }
+      });
+
+      hLines.forEach((p) => {
+        const y = priceToY(p);
+        if (y < 0 || y > plotH) return;
+        ctx.strokeStyle = '#2962ff';
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(plotW, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#2962ff';
+        ctx.fillRect(plotW, y - 9, RIGHT_AXIS_W, 18);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText(fmtPrice(p), plotW + 5, y + 3.5);
       });
 
       const last = candles[candles.length - 1];
-      const lastY = h - ((last.c - minP) / (maxP - minP)) * h;
-      priceEl.textContent = last.c.toFixed(2);
-      priceEl.style.color = last.c >= last.o ? '#18b881' : '#ef4444';
+      const lastUp = last.c >= last.o;
+      const lastCol = lastUp ? '#26a69a' : '#ef5350';
+      priceEl.textContent = fmtPrice(last.c);
+      priceEl.style.color = lastCol;
 
-      cctx.fillStyle = last.c >= last.o ? '#18b881' : '#ef4444';
-      cctx.fillRect(plotW, lastY - 10, rightPad, 20);
-      cctx.fillStyle = '#061018';
-      cctx.font = 'bold 11px sans-serif';
-      cctx.fillText(last.c.toFixed(2), plotW + 5, lastY + 4);
+      const lastY = priceToY(last.c);
+      if (lastY >= 0 && lastY <= plotH) {
+        ctx.strokeStyle = lastCol;
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath();
+        ctx.moveTo(0, lastY);
+        ctx.lineTo(plotW, lastY);
+        ctx.stroke();
+        ctx.setLineDash([]);
 
-      const dw = deltaCanvas.clientWidth;
-      const dh = deltaCanvas.clientHeight;
-      dctx.clearRect(0, 0, dw, dh);
-      const dStep = dw / candles.length;
-      const midY = dh * 0.65;
+        ctx.fillStyle = lastCol;
+        ctx.fillRect(plotW, lastY - 10, RIGHT_AXIS_W, 20);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(fmtPrice(last.c), plotW + 5, lastY + 4);
+      }
 
-      candles.forEach((cd, idx) => {
-        const x = idx * dStep + dStep * 0.5;
-        const val = cd.delta;
-        const barH = Math.min(midY - 6, Math.abs(val) * 3.5);
-        dctx.fillStyle = val >= 0 ? '#18b881' : '#ef4444';
-        if (val >= 0) {
-          dctx.fillRect(x - 4, midY - barH, 8, barH);
-        } else {
-          dctx.fillRect(x - 4, midY, 8, barH);
-        }
-        dctx.fillStyle = '#9fb0c8';
-        dctx.font = '10px sans-serif';
-        dctx.fillText((val >= 0 ? '+' : '') + val, x - 8, dh - 4);
-      });
+      if (crosshair && crosshair.x <= plotW && crosshair.y <= plotH) {
+        ctx.strokeStyle = 'rgba(149, 152, 161, 0.55)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(crosshair.x, 0);
+        ctx.lineTo(crosshair.x, plotH);
+        ctx.moveTo(0, crosshair.y);
+        ctx.lineTo(plotW, crosshair.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const pAtY = yToPrice(crosshair.y);
+        ctx.fillStyle = '#363a45';
+        ctx.fillRect(plotW, crosshair.y - 9, RIGHT_AXIS_W, 18);
+        ctx.fillStyle = '#f0f3fa';
+        ctx.font = '10px sans-serif';
+        ctx.fillText(fmtPrice(pAtY), plotW + 5, crosshair.y + 3.5);
+      }
+
+      ctx.strokeStyle = '#2a2e39';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(plotW, 0);
+      ctx.lineTo(plotW, plotH);
+      ctx.moveTo(0, plotH);
+      ctx.lineTo(plotW, plotH);
+      ctx.stroke();
     }
 
-    setInterval(() => {
-      const last = candles[candles.length - 1];
-      last.c = +(last.c + (Math.random() - 0.48) * 6).toFixed(2);
-      last.h = Math.max(last.h, last.c);
-      last.l = Math.min(last.l, last.c);
-      last.delta += Math.round((Math.random() - 0.5) * 2);
+    function getLocalPos(e) {
+      const r = chartArea.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return { x: t.clientX - r.left, y: t.clientY - r.top };
+    }
+
+    function pinchDist(touches) {
+      const dx = touches[0].clientX - touches[1].clientX;
+      const dy = touches[0].clientY - touches[1].clientY;
+      return Math.hypot(dx, dy);
+    }
+
+    chartArea.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        dragState = { type: 'zoom', startDist: pinchDist(e.touches), startW: candleWidth };
+        return;
+      }
+      const pos = getLocalPos(e);
+      if (mode === 'hline') {
+        const plotH = Math.max(40, chartArea.clientHeight - BOTTOM_AXIS_H);
+        const plotW = Math.max(40, chartArea.clientWidth - RIGHT_AXIS_W);
+        if (pos.x <= plotW && pos.y <= plotH && candles.length) {
+          const step = candleWidth + candleGap;
+          const visibleCount = Math.max(5, Math.floor(plotW / step));
+          const endIdx = Math.max(1, candles.length - rightOffset);
+          const startIdx = Math.max(0, endIdx - visibleCount);
+          const slice = candles.slice(startIdx, endIdx);
+          let minP = Math.min(...slice.map(c => c.l));
+          let maxP = Math.max(...slice.map(c => c.h));
+          const pad = (maxP - minP) * 0.08;
+          minP -= pad; maxP += pad;
+          const price = maxP - (pos.y / plotH) * (maxP - minP);
+          hLines.push(price);
+          mode = 'cross';
+          document.getElementById('toolHLine').classList.remove('active');
+          document.getElementById('toolCross').classList.add('active');
+          draw();
+        }
+        return;
+      }
+      crosshair = pos;
+      dragState = { type: 'pan', startX: pos.x, startOffset: rightOffset };
       draw();
-    }, 1200);
+    }, { passive: false });
+
+    chartArea.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (!dragState) return;
+      if (dragState.type === 'zoom' && e.touches.length === 2) {
+        const scale = pinchDist(e.touches) / dragState.startDist;
+        candleWidth = Math.max(4, Math.min(28, dragState.startW * scale));
+        draw();
+        return;
+      }
+      const pos = getLocalPos(e);
+      crosshair = pos;
+      if (dragState.type === 'pan') {
+        const step = candleWidth + candleGap;
+        const dx = pos.x - dragState.startX;
+        rightOffset = Math.max(0, dragState.startOffset + Math.round(dx / step));
+      }
+      draw();
+    }, { passive: false });
+
+    chartArea.addEventListener('touchend', () => {
+      dragState = null;
+    });
+
+    resetBtn.addEventListener('click', () => {
+      rightOffset = 0;
+      draw();
+    });
+
+    document.querySelectorAll('.sym-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sym-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        sym = btn.dataset.sym;
+        hLines = [];
+        loadSymbolData(sym, tf);
+      });
+    });
 
     document.querySelectorAll('.tf-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        draw();
+        tf = btn.dataset.tf;
+        loadSymbolData(sym, tf);
       });
+    });
+
+    document.getElementById('toolHLine').addEventListener('click', (e) => {
+      mode = 'hline';
+      e.currentTarget.classList.add('active');
+      document.getElementById('toolCross').classList.remove('active');
+    });
+
+    document.getElementById('toolCross').addEventListener('click', (e) => {
+      mode = 'cross';
+      e.currentTarget.classList.add('active');
+      document.getElementById('toolHLine').classList.remove('active');
+    });
+
+    document.getElementById('toolClear').addEventListener('click', () => {
+      hLines = [];
+      draw();
     });
 
     window.addEventListener('resize', resize);
     resize();
+    loadSymbolData(sym, tf);
   </script>
 </body>
 </html>
