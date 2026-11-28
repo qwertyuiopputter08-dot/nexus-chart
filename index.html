@@ -7,362 +7,218 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
-      width: 100%;
-      height: 100%;
-      background: #131722;
-      color: #f0f3fa;
+      width: 100%; height: 100%;
+      background: #131722; color: #f0f3fa;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      user-select: none;
+      display: flex; flex-direction: column; overflow: hidden; user-select: none;
     }
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 10px;
-      background: #1e222d;
-      border-bottom: 1px solid #2a2e39;
-      gap: 6px;
-      flex-shrink: 0;
+    .bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 8px; background: #131722; border-bottom: 1px solid #262b38;
+      gap: 4px; flex-shrink: 0;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 800;
-      font-size: 12px;
-      white-space: nowrap;
+    .sym { font-weight: 800; font-size: 12px; color: #fff; white-space: nowrap; }
+    .tfs, .tools { display: flex; align-items: center; gap: 3px; }
+    .btn {
+      background: #1c202c; color: #b2b5be; border: 1px solid #2a2e39;
+      padding: 3px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .badge {
-      width: 20px;
-      height: 20px;
-      border-radius: 5px;
-      background: #e11d48;
-      display: grid;
-      place-items: center;
-      font-size: 11px;
-      font-weight: 900;
+    .btn.on { background: #2962ff; color: #fff; border-color: #4f7cff; }
+    .btn.draw-on { background: #e11d48; color: #fff; border-color: #fb7185; }
+    .stage { position: relative; flex: 1; width: 100%; min-height: 0; }
+    .tradingview-widget-container, .tradingview-widget-container__widget {
+      width: 100% !important; height: 100% !important;
     }
-    .custom-tools {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
+    .card {
+      position: absolute; top: 8px; left: 46px; z-index: 5;
+      background: rgba(19, 23, 34, 0.85); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 6px; padding: 6px 8px; font-variant-numeric: tabular-nums;
     }
-    .c-btn {
-      background: #2a2e39;
-      color: #d1d4dc;
-      border: 1px solid #363a45;
-      padding: 3px 7px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
+    .card-t { font-size: 12px; font-weight: 800; color: #fff; }
+    .card-p { font-size: 11px; font-weight: 700; color: #26a69a; margin-top: 2px; }
+    .card-v { font-size: 10px; color: #9ba3b4; margin-top: 1px; }
+    .card.hide .card-b { display: none; }
+    .mini-t {
+      margin-top: 4px; background: #1c202c; color: #d1d4dc;
+      border: 1px solid #2a2e39; border-radius: 4px; padding: 1px 6px; font-size: 10px;
     }
-    .c-btn.active {
-      background: #e11d48;
-      color: #ffffff;
-      border-color: #fb7185;
+    #cvs {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 4;
     }
-    .chart-wrap {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      min-height: 0;
-    }
-    .tradingview-widget-container,
-    .tradingview-widget-container__widget {
-      width: 100% !important;
-      height: 100% !important;
-    }
-    #overlayCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 4;
-    }
-    #overlayCanvas.drawing {
-      pointer-events: auto;
-      touch-action: none;
-    }
-    .corner-tag {
-      position: absolute;
-      left: 50px;
-      bottom: 30px;
-      z-index: 5;
-      pointer-events: none;
-      background: rgba(19, 23, 34, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 14px;
-      line-height: 1;
-      letter-spacing: 2px;
-      backdrop-filter: blur(4px);
-    }
-    .replay-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 10px;
-      background: #1e222d;
-      border-top: 1px solid #2a2e39;
-      gap: 6px;
-      font-size: 11px;
-      flex-shrink: 0;
-      z-index: 5;
-    }
-    .replay-controls {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .r-btn {
-      background: #2a2e39;
-      color: #f0f3fa;
-      border: 1px solid #3c414f;
-      padding: 4px 8px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .r-btn.active {
-      background: #2962ff;
-      border-color: #2962ff;
-      color: #fff;
-    }
-    .replay-info {
-      color: #9ba3b4;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+    #cvs.active { pointer-events: auto; touch-action: none; }
+    .tag {
+      position: absolute; left: 48px; bottom: 34px; z-index: 6; pointer-events: none;
+      background: rgba(19, 23, 34, 0.85); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 999px; padding: 4px 10px; font-size: 13px; line-height: 1.1; letter-spacing: 2px;
     }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="brand">
-      <div class="badge">C</div>
-      <span>CEO PUTTER</span>
+  <div class="bar">
+    <div class="sym">XAUUSD</div>
+    <div class="tfs">
+      <button class="btn on" data-tf="1">1m</button>
+      <button class="btn" data-tf="30">30m</button>
+      <button class="btn" data-tf="60">1h</button>
     </div>
-    <div class="custom-tools">
-      <button id="toggleDrawBtn" class="c-btn">ตีเส้นเรา</button>
-      <button id="toggleFormulaBtn" class="c-btn active">สูตรเส้น</button>
-      <button id="clearCustomBtn" class="c-btn">ล้าง</button>
+    <div class="tools">
+      <button id="fiboBtn" class="btn">ฟีโบ</button>
+      <button id="lineBtn" class="btn">เส้น</button>
+      <button id="indBtn" class="btn">อินดิเคเตอร์</button>
+      <button id="clrBtn" class="btn">ล้าง</button>
     </div>
   </div>
 
-  <div class="chart-wrap" id="chartWrap">
+  <div id="stage" class="stage">
+    <div id="card" class="card">
+      <div class="card-t">ทองคำ / ดอลลาร์สหรัฐ</div>
+      <div class="card-b">
+        <div class="card-p">3,652.325 +86.025 (+2.41%)</div>
+        <div class="card-v">ปริมาณ · Ticks</div>
+      </div>
+      <button id="foldBtn" class="mini-t">^</button>
+    </div>
+
     <div class="tradingview-widget-container">
-      <div id="tv_chart" class="tradingview-widget-container__widget"></div>
-      <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
-      <script type="text/javascript">
-        new TradingView.widget({
-          autosize: true,
-          symbol: "OANDA:XAUUSD",
-          interval: "1",
-          timezone: "Asia/Bangkok",
-          theme: "dark",
-          style: "1",
-          locale: "th_TH",
-          enable_publishing: false,
-          hide_side_toolbar: false,
-          allow_symbol_change: true,
-          container_id: "tv_chart"
+      <div id="tv_box" class="tradingview-widget-container__widget"></div>
+      <script src="https://s3.tradingview.com/tv.js"></script>
+      <script>
+        let tf = "1", indOn = false;
+        function renderTV() {
+          const box = document.getElementById("tv_box");
+          box.innerHTML = "";
+          new TradingView.widget({
+            autosize: true,
+            symbol: "OANDA:XAUUSD",
+            interval: tf,
+            timezone: "Asia/Bangkok",
+            theme: "dark",
+            style: "1",
+            locale: "th_TH",
+            enable_publishing: false,
+            hide_side_toolbar: false,
+            allow_symbol_change: true,
+            studies: indOn ? ["MASimple@tv-basicstudies", "RSI@tv-basicstudies"] : [],
+            container_id: "tv_box"
+          });
+        }
+        renderTV();
+
+        document.querySelectorAll(".tfs .btn").forEach(b => {
+          b.onclick = () => {
+            document.querySelectorAll(".tfs .btn").forEach(x => x.classList.remove("on"));
+            b.classList.add("on");
+            tf = b.dataset.tf;
+            renderTV();
+          };
         });
+
+        document.getElementById("indBtn").onclick = function () {
+          indOn = !indOn;
+          this.classList.toggle("on", indOn);
+          renderTV();
+        };
       </script>
     </div>
-    <canvas id="overlayCanvas"></canvas>
-    <div class="corner-tag">💻📈🍷</div>
-  </div>
 
-  <div class="replay-bar">
-    <div class="replay-controls">
-      <button id="stepBackBtn" class="r-btn">◀ แท่ง</button>
-      <button id="playPauseBtn" class="r-btn">▶ Replay</button>
-      <button id="stepFwdBtn" class="r-btn">แท่ง ▶</button>
-      <button id="speedBtn" class="r-btn">1x</button>
-    </div>
-    <div id="replayStatus" class="replay-info">Bar #0 • Ready</div>
+    <canvas id="cvs"></canvas>
+    <div class="tag">💻📈🍷</div>
   </div>
 
   <script>
-    const wrap = document.getElementById('chartWrap');
-    const canvas = document.getElementById('overlayCanvas');
-    const ctx = canvas.getContext('2d');
-    const toggleDrawBtn = document.getElementById('toggleDrawBtn');
-    const toggleFormulaBtn = document.getElementById('toggleFormulaBtn');
-    const clearCustomBtn = document.getElementById('clearCustomBtn');
-    const stepBackBtn = document.getElementById('stepBackBtn');
-    const playPauseBtn = document.getElementById('playPauseBtn');
-    const stepFwdBtn = document.getElementById('stepFwdBtn');
-    const speedBtn = document.getElementById('speedBtn');
-    const replayStatus = document.getElementById('replayStatus');
+    const stage = document.getElementById("stage");
+    const cvs = document.getElementById("cvs");
+    const ctx = cvs.getContext("2d");
+    const fiboBtn = document.getElementById("fiboBtn");
+    const lineBtn = document.getElementById("lineBtn");
+    const clrBtn = document.getElementById("clrBtn");
+    const card = document.getElementById("card");
+    const foldBtn = document.getElementById("foldBtn");
 
-    let drawEnabled = false;
-    let formulaEnabled = true;
-    let customLines = [];
-    let activeDraft = null;
+    let mode = null, items = [], draft = null;
+    const levels = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
 
-    let barStepIndex = 0;
-    let isPlaying = false;
-    let speedMult = 1;
-    let playTimer = null;
-
-    function resizeOverlay() {
-      const dpr = window.devicePixelRatio || 1;
-      const r = wrap.getBoundingClientRect();
-      canvas.width = Math.max(1, r.width * dpr);
-      canvas.height = Math.max(1, r.height * dpr);
+    function fit() {
+      const dpr = devicePixelRatio || 1;
+      const r = stage.getBoundingClientRect();
+      cvs.width = Math.max(1, r.width * dpr);
+      cvs.height = Math.max(1, r.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      renderOverlay();
+      paint();
     }
 
-    function renderOverlay() {
-      const w = wrap.clientWidth;
-      const h = wrap.clientHeight;
-      ctx.clearRect(0, 0, w, h);
-
-      if (formulaEnabled) {
-        const levels = [0.25, 0.5, 0.75];
-        const labels = ['UPPER ZONE', 'MID RANGE', 'LOWER ZONE'];
-        levels.forEach((ratio, idx) => {
-          const y = h * ratio;
-          ctx.strokeStyle = idx === 1 ? 'rgba(251, 191, 36, 0.55)' : 'rgba(56, 189, 248, 0.35)';
-          ctx.lineWidth = 1;
-          ctx.setLineDash([5, 4]);
-          ctx.beginPath();
-          ctx.moveTo(42, y);
-          ctx.lineTo(w - 72, y);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          ctx.fillStyle = idx === 1 ? '#fbbf24' : '#7dd3fc';
-          ctx.font = 'bold 10px sans-serif';
-          ctx.fillText(labels[idx], 48, y - 4);
-        });
-      }
-
-      customLines.forEach((ln) => {
-        ctx.strokeStyle = '#f43f5e';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(ln.x1, ln.y1);
-        ctx.lineTo(ln.x2, ln.y2);
-        ctx.stroke();
+    function drawFibo(it, w) {
+      const span = it.y2 - it.y1;
+      const xStart = Math.min(it.x1, it.x2);
+      const xEnd = Math.max(w - 74, Math.max(it.x1, it.x2));
+      levels.forEach((lv, i) => {
+        const y = it.y1 + span * lv;
+        if (i < levels.length - 1) {
+          const ny = it.y1 + span * levels[i + 1];
+          ctx.fillStyle = i % 2 === 0 ? "rgba(56,189,248,0.08)" : "rgba(251,191,36,0.08)";
+          ctx.fillRect(xStart, Math.min(y, ny), xEnd - xStart, Math.abs(ny - y));
+        }
+        ctx.strokeStyle = lv === 0.618 ? "#38bdf8" : lv === 0.5 ? "#22c55e" : "rgba(226,232,240,0.65)";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(xStart, y); ctx.lineTo(xEnd, y); ctx.stroke();
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 10px sans-serif";
+        ctx.fillText(String(lv), xStart + 4, y - 3);
       });
-
-      if (activeDraft) {
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([4, 3]);
-        ctx.beginPath();
-        ctx.moveTo(activeDraft.x1, activeDraft.y1);
-        ctx.lineTo(activeDraft.x2, activeDraft.y2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      replayStatus.textContent = `Bar #${barStepIndex} • ${isPlaying ? 'Playing ' + speedMult + 'x' : 'Paused'}`;
     }
 
-    function getTouchPoint(e) {
-      const r = canvas.getBoundingClientRect();
+    function paint() {
+      const w = stage.clientWidth;
+      ctx.clearRect(0, 0, w, stage.clientHeight);
+      [...items, ...(draft ? [draft] : [])].forEach(it => {
+        if (it.type === "fibo") drawFibo(it, w);
+        else {
+          ctx.strokeStyle = it === draft ? "#fbbf24" : "#38bdf8";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(it.x1, it.y1); ctx.lineTo(it.x2, it.y2); ctx.stroke();
+        }
+      });
+    }
+
+    function pt(e) {
+      const r = cvs.getBoundingClientRect();
       const t = e.touches ? e.touches[0] : e;
       return { x: t.clientX - r.left, y: t.clientY - r.top };
     }
 
-    canvas.addEventListener('touchstart', (e) => {
-      if (!drawEnabled) return;
-      e.preventDefault();
-      const pt = getTouchPoint(e);
-      activeDraft = { x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y };
-      renderOverlay();
-    }, { passive: false });
-
-    canvas.addEventListener('touchmove', (e) => {
-      if (!drawEnabled || !activeDraft) return;
-      e.preventDefault();
-      const pt = getTouchPoint(e);
-      activeDraft.x2 = pt.x;
-      activeDraft.y2 = pt.y;
-      renderOverlay();
-    }, { passive: false });
-
-    canvas.addEventListener('touchend', () => {
-      if (!drawEnabled || !activeDraft) return;
-      if (Math.hypot(activeDraft.x2 - activeDraft.x1, activeDraft.y2 - activeDraft.y1) > 8) {
-        customLines.push({ ...activeDraft });
-      }
-      activeDraft = null;
-      renderOverlay();
-    });
-
-    toggleDrawBtn.addEventListener('click', () => {
-      drawEnabled = !drawEnabled;
-      toggleDrawBtn.classList.toggle('active', drawEnabled);
-      canvas.classList.toggle('drawing', drawEnabled);
-    });
-
-    toggleFormulaBtn.addEventListener('click', () => {
-      formulaEnabled = !formulaEnabled;
-      toggleFormulaBtn.classList.toggle('active', formulaEnabled);
-      renderOverlay();
-    });
-
-    clearCustomBtn.addEventListener('click', () => {
-      customLines = [];
-      activeDraft = null;
-      renderOverlay();
-    });
-
-    function restartLoop() {
-      if (playTimer) clearInterval(playTimer);
-      if (!isPlaying) return;
-      const intervalMs = Math.max(180, Math.round(1000 / speedMult));
-      playTimer = setInterval(() => {
-        barStepIndex += 1;
-        renderOverlay();
-      }, intervalMs);
+    function setMode(m) {
+      mode = mode === m ? null : m;
+      fiboBtn.classList.toggle("draw-on", mode === "fibo");
+      lineBtn.classList.toggle("draw-on", mode === "line");
+      cvs.classList.toggle("active", Boolean(mode));
     }
 
-    stepBackBtn.addEventListener('click', () => {
-      isPlaying = false;
-      playPauseBtn.textContent = '▶ Replay';
-      playPauseBtn.classList.remove('active');
-      if (playTimer) clearInterval(playTimer);
-      barStepIndex = Math.max(0, barStepIndex - 1);
-      renderOverlay();
+    cvs.addEventListener("touchstart", e => {
+      if (!mode) return; e.preventDefault();
+      const p = pt(e); draft = { type: mode, x1: p.x, y1: p.y, x2: p.x, y2: p.y }; paint();
+    }, { passive: false });
+
+    cvs.addEventListener("touchmove", e => {
+      if (!mode || !draft) return; e.preventDefault();
+      const p = pt(e); draft.x2 = p.x; draft.y2 = p.y; paint();
+    }, { passive: false });
+
+    cvs.addEventListener("touchend", () => {
+      if (!mode || !draft) return;
+      if (Math.hypot(draft.x2 - draft.x1, draft.y2 - draft.y1) > 8) items.push({ ...draft });
+      draft = null; paint();
     });
 
-    stepFwdBtn.addEventListener('click', () => {
-      isPlaying = false;
-      playPauseBtn.textContent = '▶ Replay';
-      playPauseBtn.classList.remove('active');
-      if (playTimer) clearInterval(playTimer);
-      barStepIndex += 1;
-      renderOverlay();
-    });
+    fiboBtn.onclick = () => setMode("fibo");
+    lineBtn.onclick = () => setMode("line");
+    clrBtn.onclick = () => { items = []; draft = null; paint(); };
+    foldBtn.onclick = () => {
+      const h = card.classList.toggle("hide");
+      foldBtn.textContent = h ? "v" : "^";
+    };
 
-    playPauseBtn.addEventListener('click', () => {
-      isPlaying = !isPlaying;
-      playPauseBtn.textContent = isPlaying ? '❚❚ Pause' : '▶ Replay';
-      playPauseBtn.classList.toggle('active', isPlaying);
-      restartLoop();
-    });
-
-    speedBtn.addEventListener('click', () => {
-      speedMult = speedMult === 1 ? 2 : speedMult === 2 ? 5 : 1;
-      speedBtn.textContent = `${speedMult}x`;
-      restartLoop();
-    });
-
-    window.addEventListener('resize', resizeOverlay);
-    resizeOverlay();
+    addEventListener("resize", fit);
+    fit();
   </script>
 </body>
 </html>
