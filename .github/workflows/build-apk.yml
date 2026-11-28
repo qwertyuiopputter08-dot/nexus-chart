@@ -36,7 +36,7 @@ jobs:
           cd android-wrapper
           npm init -y
           npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
-          ./node_modules/.bin/cap init "NEXUS CHART" "com.nexus.chart" --web-dir www
+          ./node_modules/.bin/cap init "CEO PUTTER" "com.ceoputter.chart" --web-dir www
           ./node_modules/.bin/cap add android
 
       - name: Generate App Icons
@@ -50,7 +50,7 @@ jobs:
         run: |
           cat << 'EOF' > android-wrapper/capacitor.config.json
           {
-            "appId": "com.nexus.chart",
+            "appId": "com.ceoputter.chart",
             "appName": "CEO PUTTER",
             "webDir": "www",
             "server": {
