@@ -27,13 +27,24 @@ jobs:
 
       - name: Initialize Capacitor WebView App
         run: |
-          mkdir -p android-wrapper/www
+          mkdir -p android-wrapper/www android-wrapper/assets
           cp index.html android-wrapper/www/index.html
+          ICON_FILE=$(ls -1 *.png *.jpg *.jpeg *.webp 2>/dev/null | head -n 1)
+          if [ -n "$ICON_FILE" ]; then
+            cp "$ICON_FILE" android-wrapper/assets/icon.png
+          fi
           cd android-wrapper
           npm init -y
-          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
           ./node_modules/.bin/cap init "NEXUS CHART" "com.nexus.chart" --web-dir www
           ./node_modules/.bin/cap add android
+
+      - name: Generate App Icons
+        run: |
+          if [ -f android-wrapper/assets/icon.png ]; then
+            cd android-wrapper
+            ./node_modules/.bin/capacitor-assets generate --android --iconBackgroundColor '#000000' --iconBackgroundColorDark '#000000'
+          fi
 
       - name: Configure WebView URL to GitHub Pages
         run: |
