@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>NEXUS CHART - Order Flow & Terminal</title>
+<script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+  :root {
+    --bg-main: #06090f;
+    --bg-panel: #0c121d;
+    --bg-card: #111a2b;
+    --border: #1d2b44;
+    --accent: #00d4ff;
+    --accent-glow: rgba(0, 212, 255, 0.25);
+    --green: #00e396;
+    --red: #ff4560;
+    --text: #e6edf7;
+    --muted: #7f93b0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--bg-main);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Top Header */
+  .topbar {
+    height: 48px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    gap: 8px;
+    z-index: 10;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+  }
+
+  .brand-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #00d4ff, #0055ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #fff;
+    font-size: 12px;
+  }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(0, 227, 150, 0.12);
+    border: 1px solid rgba(0, 227, 150, 0.35);
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 1.4s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.3); }
+  }
+
+  .tf-group {
+    display: flex;
+    gap: 4px;
+  }
+
+  .tf-btn {
+    background: var(--bg-card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .tf-btn.active {
+    background: rgba(0, 212, 255, 0.16);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* Sub Bar: Price & Orderflow Stats */
+  .subbar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    gap: 8px;
+  }
+
+  .price-box {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .symbol-title {
+    font-weight: 700;
+    color: #fff;
+    font-size: 12px;
+  }
+
+  .last-price {
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--green);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .of-stats {
+    display: flex;
+    gap: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-item span {
+    color: var(--muted);
+    margin-right: 3px;
+  }
+
+  .pos { color: var(--green); font-weight: 700; }
+  .neg { color: var(--red); font-weight: 700; }
+
+  /* Workspace: Left Toolbar + Chart */
+  .workspace {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    position: relative;
+  }
+
+  .toolbar {
+    width: 42px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 8px;
+    gap: 8px;
+  }
+
+  .tool-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: var(--bg-card);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tool-btn.active {
+    border-color: var(--accent);
+    background: rgba(0, 212, 255, 0.16);
+    color: var(--accent);
+  }
+
+  .chart-wrap {
+    flex: 1;
+    position: relative;
+    min-width: 0;
+  }
+
+  #chart {
+    width: 100%;
+    height: 100%;
+  }
+
+  .mode-banner {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(12, 18, 29, 0.9);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    z-index: 5;
+    display: none;
+  }
+
+  /* Bottom Footprint / Delta Strip */
+  .footprint-panel {
+    height: 92px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    padding: 6px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .fp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .fp-title {
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+
+  .delta-bars {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .d-col {
+    flex: 1;
+    min-width: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    gap: 2px;
+  }
+
+  .d-bar {
+    width: 100%;
+    border-radius: 3px 3px 0 0;
+    min-height: 4px;
+    transition: height 0.2s ease;
+  }
+
+  .d-val {
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">N</div>
+      <span>NEXUS</span>
+      <div class="live-pill"><span class="live-dot"></span>LIVE</div>
+    </div>
+    <div class="tf-group" id="tfGroup">
+      <button class="tf-btn active" data-tf="1m">1m</button>
+      <button class="tf-btn" data-tf="5m">5m</button>
+      <button class="tf-btn" data-tf="15m">15m</button>
+      <button class="tf-btn" data-tf="1h">1h</button>
+    </div>
+  </header>
+
+  <div class="subbar">
+    <div class="price-box">
+      <span class="symbol-title">BTCUSDT</span>
+      <span class="last-price" id="lastPrice">Loading...</span>
+    </div>
+    <div class="of-stats">
+      <div class="stat-item"><span>Delta:</span><strong id="deltaVal" class="pos">+0.0</strong></div>
+      <div class="stat-item"><span>Vol:</span><strong id="volVal">0</strong></div>
+    </div>
+  </div>
+
+  <main class="workspace">
+    <aside class="toolbar">
+      <button class="tool-btn active" id="btnCursor" title="Cursor">⬉</button>
+      <button class="tool-btn" id="btnHLine" title="Horizontal Line">—</button>
+      <button class="tool-btn" id="btnClear" title="Clear Lines">✕</button>
+    </aside>
+
+    <div class="chart-wrap">
+      <div class="mode-banner" id="modeBanner">แตะบนกราฟเพื่อวางเส้นระดับราคา (Horizontal Line)</div>
+      <div id="chart"></div>
+    </div>
+  </main>
+
+  <section class="footprint-panel">
+    <div class="fp-header">
+      <span class="fp-title">ORDER FLOW DELTA / VOLUME</span>
+      <span id="fpHint">Real-time AggTrade Stream</span>
+    </div>
+    <div class="delta-bars" id="deltaBars"></div>
+  </section>
+
+<script>
+  const chartContainer = document.getElementById('chart');
+  const chart = LightweightCharts.createChart(chartContainer, {
+    layout: {
+      background: { type: 'solid', color: '#06090f' },
+      textColor: '#8fa4c2',
+    },
+    grid: {
+      vertLines: { color: 'rgba(29, 43, 68, 0.45)' },
+      horzLines: { color: 'rgba(29, 43, 68, 0.45)' },
+    },
+    crosshair: {
+      mode: LightweightCharts.CrosshairMode.Normal,
+    },
+    rightPriceScale: {
+      borderColor: '#1d2b44',
+    },
+    timeScale: {
+      borderColor: '#1d2b44',
+      timeVisible: true,
+      secondsVisible: false,
+    },
+  });
+
+  const candleSeries = chart.addCandlestickSeries({
+    upColor: '#00e396',
+    downColor: '#ff4560',
+    borderUpColor: '#00e396',
+    borderDownColor: '#ff4560',
+    wickUpColor: '#00e396',
+    wickDownColor: '#ff4560',
+  });
+
+  let currentTF = '1m';
+  let ws = null;
+  let drawHLineMode = false;
+  let priceLines = [];
+  let candleDeltaMap = new Map();
+  let lastCandleTime = null;
+
+  // Resize observer for mobile rotation/layout
+  const ro = new ResizeObserver(() => {
+    chart.applyOptions({
+      width: chartContainer.clientWidth,
+      height: chartContainer.clientHeight,
+    });
+  });
+  ro.observe(chartContainer);
+
+  // Drawing tools
+  const btnCursor = document.getElementById('btnCursor');
+  const btnHLine = document.getElementById('btnHLine');
+  const btnClear = document.getElementById('btnClear');
+  const modeBanner = document.getElementById('modeBanner');
+
+  btnCursor.addEventListener('click', () => {
+    drawHLineMode = false;
+    btnCursor.classList.add('active');
+    btnHLine.classList.remove('active');
+    modeBanner.style.display = 'none';
+  });
+
+  btnHLine.addEventListener('click', () => {
+    drawHLineMode = !drawHLineMode;
+    btnHLine.classList.toggle('active', drawHLineMode);
+    btnCursor.classList.toggle('active', !drawHLineMode);
+    modeBanner.style.display = drawHLineMode ? 'block' : 'none';
+  });
+
+  btnClear.addEventListener('click', () => {
+    priceLines.forEach(line => candleSeries.removePriceLine(line));
+    priceLines = [];
+  });
+
+  chart.subscribeClick((param) => {
+    if (!drawHLineMode || !param.point) return;
+    const price = candleSeries.coordinateToPrice(param.point.y);
+    if (price === null || Number.isNaN(price)) return;
+
+    const line = candleSeries.createPriceLine({
+      price: Number(price.toFixed(2)),
+      color: '#00d4ff',
+      lineWidth: 2,
+      lineStyle: LightweightCharts.LineStyle.Dashed,
+      axisLabelVisible: true,
+      title: 'LEVEL',
+    });
+    priceLines.push(line);
+
+    drawHLineMode = false;
+    btnHLine.classList.remove('active');
+    btnCursor.classList.add('active');
+    modeBanner.style.display = 'none';
+  });
+
+  function renderDeltaStrip() {
+    const container = document.getElementById('deltaBars');
+    const entries = Array.from(candleDeltaMap.entries()).slice(-24);
+    if (!entries.length) return;
+
+    const maxAbs = Math.max(1, ...entries.map(([, v]) => Math.abs(v.delta)));
+    container.innerHTML = '';
+
+    entries.forEach(([, stat]) => {
+      const col = document.createElement('div');
+      col.className = 'd-col';
+
+      const bar = document.createElement('div');
+      bar.className = 'd-bar';
+      const pct = Math.max(8, Math.round((Math.abs(stat.delta) / maxAbs) * 55));
+      bar.style.height = pct + 'px';
+      bar.style.background = stat.delta >= 0 ? '#00e396' : '#ff4560';
+
+      const lbl = document.createElement('div');
+      lbl.className = 'd-val';
+      const sign = stat.delta >= 0 ? '+' : '';
+      lbl.textContent = sign + stat.delta.toFixed(0);
+
+      col.appendChild(bar);
+      col.appendChild(lbl);
+      container.appendChild(col);
+    });
+  }
+
+  async function loadHistoryAndStream(tf) {
+    if (ws) {
+      ws.close();
+      ws = null;
+    }
+    candleDeltaMap.clear();
+
+    try {
+      const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${tf}&limit=120`);
+      const klines = await res.json();
+
+      const formatted = klines.map(k => {
+        const t = Math.floor(k[0] / 1000);
+        const o = parseFloat(k[1]);
+        const h = parseFloat(k[2]);
+        const l = parseFloat(k[3]);
+        const c = parseFloat(k[4]);
+        const vol = parseFloat(k[5]);
+        const takerBuyVol = parseFloat(k[9]);
+        const takerSellVol = Math.max(0, vol - takerBuyVol);
+        const delta = takerBuyVol - takerSellVol;
+
+        candleDeltaMap.set(t, { delta, vol });
+        return { time: t, open: o, high: h, low: l, close: c };
+      });
+
+      candleSeries.setData(formatted);
+      renderDeltaStrip();
+
+      const last = formatted[formatted.length - 1];
+      if (last) {
+        lastCandleTime = last.time;
+        document.getElementById('lastPrice').textContent = last.close.toFixed(2);
+        const st = candleDeltaMap.get(last.time) || { delta: 0, vol: 0 };
+        const dEl = document.getElementById('deltaVal');
+        dEl.textContent = (st.delta >= 0 ? '+' : '') + st.delta.toFixed(1);
+        dEl.className = st.delta >= 0 ? 'pos' : 'neg';
+        document.getElementById('volVal').textContent = st.vol.toFixed(1);
+      }
+
+      // Live kline stream
+      ws = new WebSocket(`wss://stream.binance.com:9443/ws/btcusdt@kline_${tf}`);
+      ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        if (!msg.k) return;
+        const k = msg.k;
+        const t = Math.floor(k.t / 1000);
+        const o = parseFloat(k.o);
+        const h = parseFloat(k.h);
+        const l = parseFloat(k.l);
+        const c = parseFloat(k.c);
+        const vol = parseFloat(k.v);
+        const buyVol = parseFloat(k.V);
+        const sellVol = Math.max(0, vol - buyVol);
+        const delta = buyVol - sellVol;
+
+        candleSeries.update({ time: t, open: o, high: h, low: l, close: c });
+        candleDeltaMap.set(t, { delta, vol });
+
+        const priceEl = document.getElementById('lastPrice');
+        priceEl.textContent = c.toFixed(2);
+        priceEl.style.color = c >= o ? '#00e396' : '#ff4560';
+
+        const dEl = document.getElementById('deltaVal');
+        dEl.textContent = (delta >= 0 ? '+' : '') + delta.toFixed(1);
+        dEl.className = delta >= 0 ? 'pos' : 'neg';
+        document.getElementById('volVal').textContent = vol.toFixed(1);
+
+        if (t !== lastCandleTime) {
+          lastCandleTime = t;
+          renderDeltaStrip();
+        }
+      };
+    } catch (err) {
+      document.getElementById('lastPrice').textContent = 'Offline / Check Net';
+    }
+  }
+
+  document.querySelectorAll('.tf-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTF = btn.dataset.tf;
+      loadHistoryAndStream(currentTF);
+    });
+  });
+
+  loadHistoryAndStream(currentTF);
+</script>
+</body>
+</html>
+
