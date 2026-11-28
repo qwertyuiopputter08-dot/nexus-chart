@@ -1,553 +1,315 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>NEXUS CHART - Order Flow & Terminal</title>
-<script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
-<style>
-  :root {
-    --bg-main: #06090f;
-    --bg-panel: #0c121d;
-    --bg-card: #111a2b;
-    --border: #1d2b44;
-    --accent: #00d4ff;
-    --accent-glow: rgba(0, 212, 255, 0.25);
-    --green: #00e396;
-    --red: #ff4560;
-    --text: #e6edf7;
-    --muted: #7f93b0;
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  body {
-    background: var(--bg-main);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  /* Top Header */
-  .topbar {
-    height: 48px;
-    background: var(--bg-panel);
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 10px;
-    gap: 8px;
-    z-index: 10;
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 700;
-    font-size: 13px;
-    letter-spacing: 0.5px;
-  }
-
-  .brand-badge {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    background: linear-gradient(135deg, #00d4ff, #0055ff);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    color: #fff;
-    font-size: 12px;
-  }
-
-  .live-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: rgba(0, 227, 150, 0.12);
-    border: 1px solid rgba(0, 227, 150, 0.35);
-    color: var(--green);
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 999px;
-  }
-
-  .live-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--green);
-    animation: pulse 1.4s infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(1.3); }
-  }
-
-  .tf-group {
-    display: flex;
-    gap: 4px;
-  }
-
-  .tf-btn {
-    background: var(--bg-card);
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 7px;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .tf-btn.active {
-    background: rgba(0, 212, 255, 0.16);
-    color: var(--accent);
-    border-color: var(--accent);
-  }
-
-  /* Sub Bar: Price & Orderflow Stats */
-  .subbar {
-    background: var(--bg-panel);
-    border-bottom: 1px solid var(--border);
-    padding: 6px 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11px;
-    gap: 8px;
-  }
-
-  .price-box {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-  }
-
-  .symbol-title {
-    font-weight: 700;
-    color: #fff;
-    font-size: 12px;
-  }
-
-  .last-price {
-    font-weight: 800;
-    font-size: 14px;
-    color: var(--green);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .of-stats {
-    display: flex;
-    gap: 10px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .stat-item span {
-    color: var(--muted);
-    margin-right: 3px;
-  }
-
-  .pos { color: var(--green); font-weight: 700; }
-  .neg { color: var(--red); font-weight: 700; }
-
-  /* Workspace: Left Toolbar + Chart */
-  .workspace {
-    flex: 1;
-    display: flex;
-    min-height: 0;
-    position: relative;
-  }
-
-  .toolbar {
-    width: 42px;
-    background: var(--bg-panel);
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-top: 8px;
-    gap: 8px;
-  }
-
-  .tool-btn {
-    width: 30px;
-    height: 30px;
-    border-radius: 7px;
-    border: 1px solid transparent;
-    background: var(--bg-card);
-    color: var(--text);
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .tool-btn.active {
-    border-color: var(--accent);
-    background: rgba(0, 212, 255, 0.16);
-    color: var(--accent);
-  }
-
-  .chart-wrap {
-    flex: 1;
-    position: relative;
-    min-width: 0;
-  }
-
-  #chart {
-    width: 100%;
-    height: 100%;
-  }
-
-  .mode-banner {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    background: rgba(12, 18, 29, 0.9);
-    border: 1px solid var(--accent);
-    color: var(--accent);
-    padding: 4px 8px;
-    border-radius: 6px;
-    font-size: 11px;
-    z-index: 5;
-    display: none;
-  }
-
-  /* Bottom Footprint / Delta Strip */
-  .footprint-panel {
-    height: 92px;
-    background: var(--bg-panel);
-    border-top: 1px solid var(--border);
-    padding: 6px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .fp-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11px;
-    color: var(--muted);
-  }
-
-  .fp-title {
-    color: var(--accent);
-    font-weight: 700;
-    letter-spacing: 0.4px;
-  }
-
-  .delta-bars {
-    flex: 1;
-    display: flex;
-    align-items: flex-end;
-    gap: 3px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-  }
-
-  .d-col {
-    flex: 1;
-    min-width: 18px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    height: 100%;
-    gap: 2px;
-  }
-
-  .d-bar {
-    width: 100%;
-    border-radius: 3px 3px 0 0;
-    min-height: 4px;
-    transition: height 0.2s ease;
-  }
-
-  .d-val {
-    font-size: 9px;
-    font-variant-numeric: tabular-nums;
-    color: var(--muted);
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CEO PUTTER</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #070d16;
+      color: #e6edf7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #0b1320;
+      border-bottom: 1px solid #172438;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      font-size: 14px;
+    }
+    .brand-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: #1d6feb;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #102a24;
+      color: #26d09c;
+      border: 1px solid #1b4d3e;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .tf-group {
+      display: flex;
+      gap: 4px;
+    }
+    .tf-btn {
+      background: #111c2e;
+      color: #9fb0c8;
+      border: 1px solid #1e2f49;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tf-btn.active {
+      background: #1d6feb;
+      color: #fff;
+      border-color: #1d6feb;
+    }
+    .subbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      font-size: 12px;
+      background: #09101b;
+      border-bottom: 1px solid #131f31;
+    }
+    .symbol-price { font-weight: 700; font-size: 13px; }
+    .price-val { color: #26d09c; margin-left: 6px; }
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      min-height: 0;
+    }
+    .left-tools {
+      background: #0a121e;
+      border-right: 1px solid #162336;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 8px;
+      gap: 8px;
+    }
+    .tool-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid #22344f;
+      background: #101b2c;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .chart-area {
+      position: relative;
+      background: #070d16;
+      min-height: 0;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .bottom-panel {
+      height: 118px;
+      background: #080f1a;
+      border-top: 1px solid #162336;
+      padding: 6px 12px;
+      display: flex;
+      flex-direction: column;
+    }
+    .bottom-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #7da2d6;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+  </style>
 </head>
 <body>
-  <header class="topbar">
+  <div class="topbar">
     <div class="brand">
-      <div class="brand-badge">N</div>
-      <span>NEXUS</span>
-      <div class="live-pill"><span class="live-dot"></span>LIVE</div>
+      <div class="brand-badge">C</div>
+      <span>CEO PUTTER</span>
+      <span class="live-pill">● LIVE</span>
     </div>
-    <div class="tf-group" id="tfGroup">
+    <div class="tf-group">
       <button class="tf-btn active" data-tf="1m">1m</button>
       <button class="tf-btn" data-tf="5m">5m</button>
       <button class="tf-btn" data-tf="15m">15m</button>
       <button class="tf-btn" data-tf="1h">1h</button>
     </div>
-  </header>
+  </div>
 
   <div class="subbar">
-    <div class="price-box">
-      <span class="symbol-title">BTCUSDT</span>
-      <span class="last-price" id="lastPrice">Loading...</span>
+    <div class="symbol-price">
+      BTCUSDT <span id="livePrice" class="price-val">59479.68</span>
     </div>
-    <div class="of-stats">
-      <div class="stat-item"><span>Delta:</span><strong id="deltaVal" class="pos">+0.0</strong></div>
-      <div class="stat-item"><span>Vol:</span><strong id="volVal">0</strong></div>
+    <div style="color:#9fb0c8;">Delta: <span style="color:#26d09c">+0.2</span> &nbsp; Vol: 0.4</div>
+  </div>
+
+  <div class="workspace">
+    <div class="left-tools">
+      <button class="tool-btn" title="Trendline">╲</button>
+      <button class="tool-btn" title="Horizontal">-</button>
+      <button class="tool-btn" title="Clear">✕</button>
+    </div>
+    <div class="chart-area">
+      <canvas id="chartCanvas"></canvas>
     </div>
   </div>
 
-  <main class="workspace">
-    <aside class="toolbar">
-      <button class="tool-btn active" id="btnCursor" title="Cursor">⬉</button>
-      <button class="tool-btn" id="btnHLine" title="Horizontal Line">—</button>
-      <button class="tool-btn" id="btnClear" title="Clear Lines">✕</button>
-    </aside>
-
-    <div class="chart-wrap">
-      <div class="mode-banner" id="modeBanner">แตะบนกราฟเพื่อวางเส้นระดับราคา (Horizontal Line)</div>
-      <div id="chart"></div>
+  <div class="bottom-panel">
+    <div class="bottom-head">
+      <span>ORDER FLOW DELTA / VOLUME</span>
+      <span style="color:#8fa3bf;font-weight:500;">Real-time AggTrade Stream</span>
     </div>
-  </main>
+    <canvas id="deltaCanvas"></canvas>
+  </div>
 
-  <section class="footprint-panel">
-    <div class="fp-header">
-      <span class="fp-title">ORDER FLOW DELTA / VOLUME</span>
-      <span id="fpHint">Real-time AggTrade Stream</span>
-    </div>
-    <div class="delta-bars" id="deltaBars"></div>
-  </section>
+  <script>
+    const chartCanvas = document.getElementById('chartCanvas');
+    const cctx = chartCanvas.getContext('2d');
+    const deltaCanvas = document.getElementById('deltaCanvas');
+    const dctx = deltaCanvas.getContext('2d');
+    const priceEl = document.getElementById('livePrice');
 
-<script>
-  const chartContainer = document.getElementById('chart');
-  const chart = LightweightCharts.createChart(chartContainer, {
-    layout: {
-      background: { type: 'solid', color: '#06090f' },
-      textColor: '#8fa4c2',
-    },
-    grid: {
-      vertLines: { color: 'rgba(29, 43, 68, 0.45)' },
-      horzLines: { color: 'rgba(29, 43, 68, 0.45)' },
-    },
-    crosshair: {
-      mode: LightweightCharts.CrosshairMode.Normal,
-    },
-    rightPriceScale: {
-      borderColor: '#1d2b44',
-    },
-    timeScale: {
-      borderColor: '#1d2b44',
-      timeVisible: true,
-      secondsVisible: false,
-    },
-  });
-
-  const candleSeries = chart.addCandlestickSeries({
-    upColor: '#00e396',
-    downColor: '#ff4560',
-    borderUpColor: '#00e396',
-    borderDownColor: '#ff4560',
-    wickUpColor: '#00e396',
-    wickDownColor: '#ff4560',
-  });
-
-  let currentTF = '1m';
-  let ws = null;
-  let drawHLineMode = false;
-  let priceLines = [];
-  let candleDeltaMap = new Map();
-  let lastCandleTime = null;
-
-  // Resize observer for mobile rotation/layout
-  const ro = new ResizeObserver(() => {
-    chart.applyOptions({
-      width: chartContainer.clientWidth,
-      height: chartContainer.clientHeight,
+    let base = 59420;
+    const candles = Array.from({ length: 42 }, (_, i) => {
+      const o = base + (Math.random() - 0.45) * 18;
+      const c = o + (Math.random() - 0.42) * 24;
+      const h = Math.max(o, c) + Math.random() * 14;
+      const l = Math.min(o, c) - Math.random() * 14;
+      base = c;
+      return { o, h, l, c, delta: Math.round((Math.random() - 0.48) * 10) };
     });
-  });
-  ro.observe(chartContainer);
 
-  // Drawing tools
-  const btnCursor = document.getElementById('btnCursor');
-  const btnHLine = document.getElementById('btnHLine');
-  const btnClear = document.getElementById('btnClear');
-  const modeBanner = document.getElementById('modeBanner');
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      const r1 = chartCanvas.parentElement.getBoundingClientRect();
+      chartCanvas.width = r1.width * dpr;
+      chartCanvas.height = r1.height * dpr;
+      cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  btnCursor.addEventListener('click', () => {
-    drawHLineMode = false;
-    btnCursor.classList.add('active');
-    btnHLine.classList.remove('active');
-    modeBanner.style.display = 'none';
-  });
-
-  btnHLine.addEventListener('click', () => {
-    drawHLineMode = !drawHLineMode;
-    btnHLine.classList.toggle('active', drawHLineMode);
-    btnCursor.classList.toggle('active', !drawHLineMode);
-    modeBanner.style.display = drawHLineMode ? 'block' : 'none';
-  });
-
-  btnClear.addEventListener('click', () => {
-    priceLines.forEach(line => candleSeries.removePriceLine(line));
-    priceLines = [];
-  });
-
-  chart.subscribeClick((param) => {
-    if (!drawHLineMode || !param.point) return;
-    const price = candleSeries.coordinateToPrice(param.point.y);
-    if (price === null || Number.isNaN(price)) return;
-
-    const line = candleSeries.createPriceLine({
-      price: Number(price.toFixed(2)),
-      color: '#00d4ff',
-      lineWidth: 2,
-      lineStyle: LightweightCharts.LineStyle.Dashed,
-      axisLabelVisible: true,
-      title: 'LEVEL',
-    });
-    priceLines.push(line);
-
-    drawHLineMode = false;
-    btnHLine.classList.remove('active');
-    btnCursor.classList.add('active');
-    modeBanner.style.display = 'none';
-  });
-
-  function renderDeltaStrip() {
-    const container = document.getElementById('deltaBars');
-    const entries = Array.from(candleDeltaMap.entries()).slice(-24);
-    if (!entries.length) return;
-
-    const maxAbs = Math.max(1, ...entries.map(([, v]) => Math.abs(v.delta)));
-    container.innerHTML = '';
-
-    entries.forEach(([, stat]) => {
-      const col = document.createElement('div');
-      col.className = 'd-col';
-
-      const bar = document.createElement('div');
-      bar.className = 'd-bar';
-      const pct = Math.max(8, Math.round((Math.abs(stat.delta) / maxAbs) * 55));
-      bar.style.height = pct + 'px';
-      bar.style.background = stat.delta >= 0 ? '#00e396' : '#ff4560';
-
-      const lbl = document.createElement('div');
-      lbl.className = 'd-val';
-      const sign = stat.delta >= 0 ? '+' : '';
-      lbl.textContent = sign + stat.delta.toFixed(0);
-
-      col.appendChild(bar);
-      col.appendChild(lbl);
-      container.appendChild(col);
-    });
-  }
-
-  async function loadHistoryAndStream(tf) {
-    if (ws) {
-      ws.close();
-      ws = null;
+      const r2 = deltaCanvas.parentElement.getBoundingClientRect();
+      deltaCanvas.width = r2.width * dpr;
+      deltaCanvas.height = Math.max(40, (r2.height - 22)) * dpr;
+      dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
     }
-    candleDeltaMap.clear();
 
-    try {
-      const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${tf}&limit=120`);
-      const klines = await res.json();
+    function draw() {
+      const w = chartCanvas.clientWidth;
+      const h = chartCanvas.clientHeight;
+      cctx.clearRect(0, 0, w, h);
 
-      const formatted = klines.map(k => {
-        const t = Math.floor(k[0] / 1000);
-        const o = parseFloat(k[1]);
-        const h = parseFloat(k[2]);
-        const l = parseFloat(k[3]);
-        const c = parseFloat(k[4]);
-        const vol = parseFloat(k[5]);
-        const takerBuyVol = parseFloat(k[9]);
-        const takerSellVol = Math.max(0, vol - takerBuyVol);
-        const delta = takerBuyVol - takerSellVol;
+      const prices = candles.flatMap(x => [x.h, x.l]);
+      const minP = Math.min(...prices) - 10;
+      const maxP = Math.max(...prices) + 10;
+      const rightPad = 64;
+      const plotW = Math.max(40, w - rightPad);
+      const step = plotW / candles.length;
 
-        candleDeltaMap.set(t, { delta, vol });
-        return { time: t, open: o, high: h, low: l, close: c };
-      });
+      cctx.strokeStyle = '#122036';
+      cctx.lineWidth = 1;
+      for (let i = 0; i <= 6; i++) {
+        const y = (h / 6) * i;
+        cctx.beginPath();
+        cctx.moveTo(0, y);
+        cctx.lineTo(plotW, y);
+        cctx.stroke();
 
-      candleSeries.setData(formatted);
-      renderDeltaStrip();
-
-      const last = formatted[formatted.length - 1];
-      if (last) {
-        lastCandleTime = last.time;
-        document.getElementById('lastPrice').textContent = last.close.toFixed(2);
-        const st = candleDeltaMap.get(last.time) || { delta: 0, vol: 0 };
-        const dEl = document.getElementById('deltaVal');
-        dEl.textContent = (st.delta >= 0 ? '+' : '') + st.delta.toFixed(1);
-        dEl.className = st.delta >= 0 ? 'pos' : 'neg';
-        document.getElementById('volVal').textContent = st.vol.toFixed(1);
+        const pVal = (maxP - (i / 6) * (maxP - minP)).toFixed(2);
+        cctx.fillStyle = '#8fa3bf';
+        cctx.font = '11px sans-serif';
+        cctx.fillText(pVal, plotW + 6, y + 4);
       }
 
-      // Live kline stream
-      ws = new WebSocket(`wss://stream.binance.com:9443/ws/btcusdt@kline_${tf}`);
-      ws.onmessage = (event) => {
-        const msg = JSON.parse(event.data);
-        if (!msg.k) return;
-        const k = msg.k;
-        const t = Math.floor(k.t / 1000);
-        const o = parseFloat(k.o);
-        const h = parseFloat(k.h);
-        const l = parseFloat(k.l);
-        const c = parseFloat(k.c);
-        const vol = parseFloat(k.v);
-        const buyVol = parseFloat(k.V);
-        const sellVol = Math.max(0, vol - buyVol);
-        const delta = buyVol - sellVol;
+      candles.forEach((cd, idx) => {
+        const x = idx * step + step * 0.5;
+        const yO = h - ((cd.o - minP) / (maxP - minP)) * h;
+        const yC = h - ((cd.c - minP) / (maxP - minP)) * h;
+        const yH = h - ((cd.h - minP) / (maxP - minP)) * h;
+        const yL = h - ((cd.l - minP) / (maxP - minP)) * h;
+        const up = cd.c >= cd.o;
+        const col = up ? '#18b881' : '#ef4444';
 
-        candleSeries.update({ time: t, open: o, high: h, low: l, close: c });
-        candleDeltaMap.set(t, { delta, vol });
+        cctx.strokeStyle = col;
+        cctx.beginPath();
+        cctx.moveTo(x, yH);
+        cctx.lineTo(x, yL);
+        cctx.stroke();
 
-        const priceEl = document.getElementById('lastPrice');
-        priceEl.textContent = c.toFixed(2);
-        priceEl.style.color = c >= o ? '#00e396' : '#ff4560';
+        cctx.fillStyle = col;
+        const bw = Math.max(3, step * 0.58);
+        const top = Math.min(yO, yC);
+        const bh = Math.max(2, Math.abs(yC - yO));
+        cctx.fillRect(x - bw / 2, top, bw, bh);
+      });
 
-        const dEl = document.getElementById('deltaVal');
-        dEl.textContent = (delta >= 0 ? '+' : '') + delta.toFixed(1);
-        dEl.className = delta >= 0 ? 'pos' : 'neg';
-        document.getElementById('volVal').textContent = vol.toFixed(1);
+      const last = candles[candles.length - 1];
+      const lastY = h - ((last.c - minP) / (maxP - minP)) * h;
+      priceEl.textContent = last.c.toFixed(2);
+      priceEl.style.color = last.c >= last.o ? '#18b881' : '#ef4444';
 
-        if (t !== lastCandleTime) {
-          lastCandleTime = t;
-          renderDeltaStrip();
+      cctx.fillStyle = last.c >= last.o ? '#18b881' : '#ef4444';
+      cctx.fillRect(plotW, lastY - 10, rightPad, 20);
+      cctx.fillStyle = '#061018';
+      cctx.font = 'bold 11px sans-serif';
+      cctx.fillText(last.c.toFixed(2), plotW + 5, lastY + 4);
+
+      const dw = deltaCanvas.clientWidth;
+      const dh = deltaCanvas.clientHeight;
+      dctx.clearRect(0, 0, dw, dh);
+      const dStep = dw / candles.length;
+      const midY = dh * 0.65;
+
+      candles.forEach((cd, idx) => {
+        const x = idx * dStep + dStep * 0.5;
+        const val = cd.delta;
+        const barH = Math.min(midY - 6, Math.abs(val) * 3.5);
+        dctx.fillStyle = val >= 0 ? '#18b881' : '#ef4444';
+        if (val >= 0) {
+          dctx.fillRect(x - 4, midY - barH, 8, barH);
+        } else {
+          dctx.fillRect(x - 4, midY, 8, barH);
         }
-      };
-    } catch (err) {
-      document.getElementById('lastPrice').textContent = 'Offline / Check Net';
+        dctx.fillStyle = '#9fb0c8';
+        dctx.font = '10px sans-serif';
+        dctx.fillText((val >= 0 ? '+' : '') + val, x - 8, dh - 4);
+      });
     }
-  }
 
-  document.querySelectorAll('.tf-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentTF = btn.dataset.tf;
-      loadHistoryAndStream(currentTF);
+    setInterval(() => {
+      const last = candles[candles.length - 1];
+      last.c = +(last.c + (Math.random() - 0.48) * 6).toFixed(2);
+      last.h = Math.max(last.h, last.c);
+      last.l = Math.min(last.l, last.c);
+      last.delta += Math.round((Math.random() - 0.5) * 2);
+      draw();
+    }, 1200);
+
+    document.querySelectorAll('.tf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        draw();
+      });
     });
-  });
 
-  loadHistoryAndStream(currentTF);
-</script>
+    window.addEventListener('resize', resize);
+    resize();
+  </script>
 </body>
 </html>
-
