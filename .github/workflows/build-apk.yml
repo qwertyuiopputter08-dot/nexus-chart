@@ -51,7 +51,7 @@ jobs:
           cat << 'EOF' > android-wrapper/capacitor.config.json
           {
             "appId": "com.nexus.chart",
-            "appName": "NEXUS CHART",
+            "appName": "CEO PUTTER",
             "webDir": "www",
             "server": {
               "url": "https://qwertyuiopputter08-dot.github.io/nexus-chart/",
