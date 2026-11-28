@@ -31,9 +31,9 @@ jobs:
           cp index.html android-wrapper/www/index.html
           cd android-wrapper
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "NEXUS CHART" "com.nexus.chart" --web-dir www
-          npx cap add android
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+          ./node_modules/.bin/cap init "NEXUS CHART" "com.nexus.chart" --web-dir www
+          ./node_modules/.bin/cap add android
 
       - name: Configure WebView URL to GitHub Pages
         run: |
@@ -48,7 +48,8 @@ jobs:
             }
           }
           EOF
-          npx cap sync android --project-dir android-wrapper
+          cd android-wrapper
+          ./node_modules/.bin/cap sync android
 
       - name: Build Debug APK
         run: |
